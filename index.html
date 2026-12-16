@@ -1,25 +1,401 @@
-**index.html**
-
-```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Love Bergerak ❤️</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Galaksi Cinta Viral ✨ - TikTok Trend</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            user-select: none;
+        }
+        body {
+            background-color: #050510;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+        .glass-card {
+            background: rgba(18, 18, 40, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(255, 0, 128, 0.25);
+        }
+        .neon-text {
+            text-shadow: 0 0 10px rgba(255, 42, 133, 0.8), 0 0 20px rgba(255, 42, 133, 0.5);
+        }
+        .neon-cyan {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.8), 0 0 20px rgba(0, 240, 255, 0.5);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .shake {
+            animation: shake 0.3s ease-in-out;
+        }
+    </style>
 </head>
+<body class="flex flex-col items-center justify-center relative">
 
-<body>
+    <!-- Background Canvas Partikel 3D & Game -->
+    <canvas id="bgCanvas"></canvas>
 
-    <div class="love-container">
-        <div class="love">❤️</div>
-        <h1>I Love You ❤️</h1>
-        <p>Kamu selalu ada di hatiku</p>
+    <!-- Navigasi Atas (Mode Switcher) -->
+    <div class="fixed top-5 z-20 flex gap-3 glass-card px-4 py-2 rounded-full">
+        <button onclick="switchMode('confess')" id="btnModeConfess" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-lg transition">
+            💖 Mode Confess
+        </button>
+        <button onclick="switchMode('game')" id="btnModeGame" class="px-4 py-1.5 rounded-full text-sm font-semibold text-gray-300 hover:text-white transition">
+            🚩 Tangkap Hati
+        </button>
+        <button onclick="toggleMusic()" id="btnMusic" class="px-3 py-1.5 rounded-full text-sm font-semibold bg-white/10 hover:bg-white/20 text-cyan-300 transition" title="Efek Suara Synth">
+            🔊 SFX: ON
+        </button>
     </div>
 
-    <script src="script.js"></script>
+    <!-- KONTEN 1: TREN TOMBOL KABUR (CONFESS VIRAL) -->
+    <div id="confessSection" class="z-10 max-w-md w-11/12 glass-card rounded-3xl p-8 text-center transition-all duration-500">
+        <div class="text-6xl mb-4 floating" id="mainEmoji">🥺👉👈</div>
+        <h1 class="text-2xl md:text-3xl font-extrabold mb-2 neon-text" id="mainTitle">
+            Mau Nggak Jadi Pacarku? ✨
+        </h1>
+        <p class="text-gray-300 text-sm mb-8" id="subTitle">
+            Jujur aja, jangan pencet tombol yang merah ya...
+        </p>
 
+        <div class="flex justify-center items-center gap-4 relative h-16" id="buttonArea">
+            <button onclick="acceptLove()" class="px-7 py-3 rounded-2xl font-bold text-white bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 hover:scale-110 active:scale-95 transition transform shadow-[0_0_20px_rgba(236,72,153,0.7)] cursor-pointer z-20">
+                Mau Banget! 💖
+            </button>
+            
+            <button id="runawayBtn" onmouseover="moveButton()" ontouchstart="moveButton()" onclick="moveButton()" class="px-6 py-3 rounded-2xl font-bold text-white bg-gray-800 border border-red-500/50 hover:bg-red-600 transition-all duration-150 cursor-pointer z-20">
+                Enggak 😝
+            </button>
+        </div>
+
+        <!-- Fitur Kustomisasi Teks (Biar bisa dipake bikin konten sendiri) -->
+        <div class="mt-8 pt-4 border-t border-white/10">
+            <button onclick="toggleCustom()" class="text-xs text-cyan-300 hover:underline">
+                ✏️ Edit Teks Buat Konten Sendiri
+            </button>
+            <div id="customBox" class="hidden mt-3 flex flex-col gap-2">
+                <input type="text" id="inputTitle" placeholder="Tulis pertanyaan kamu..." class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-sm text-white focus:outline-none focus:border-pink-500">
+                <button onclick="applyCustom()" class="w-full py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400 text-cyan-300 text-xs font-semibold hover:bg-cyan-500/30">
+                    Terapkan Teks
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- KONTEN 2: MINI GAME TANGKAP HATI & HINDARI RED FLAG -->
+    <div id="gameSection" class="hidden z-10 w-full h-full flex flex-col items-center justify-between py-20 pointer-events-none">
+        <div class="glass-card px-6 py-3 rounded-2xl flex gap-8 items-center pointer-events-auto">
+            <div class="text-center">
+                <p class="text-xs text-gray-400">SKOR CINTA</p>
+                <p class="text-2xl font-extrabold text-pink-400 neon-text" id="scoreDisplay">0</p>
+            </div>
+            <div class="h-8 w-[1px] bg-white/20"></div>
+            <div class="text-center">
+                <p class="text-xs text-gray-400">NYAWA</p>
+                <p class="text-xl font-bold" id="livesDisplay">❤️❤️❤️</p>
+            </div>
+        </div>
+
+        <!-- Layar Start / Game Over -->
+        <div id="gameOverlay" class="glass-card p-8 rounded-3xl text-center max-w-sm w-11/12 pointer-events-auto">
+            <div class="text-5xl mb-3">💘 vs 🚩</div>
+            <h2 class="text-2xl font-extrabold mb-2 neon-cyan" id="gameOverTitle">Tangkap Green Flag!</h2>
+            <p class="text-gray-300 text-sm mb-6" id="gameOverDesc">
+                Geser kursor atau jari kamu untuk menangkap 💖 & ✨. Hindari 🚩 Red Flag!
+            </p>
+            <button onclick="startGame()" class="w-full py-3 rounded-2xl font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:scale-105 transition shadow-[0_0_20px_rgba(6,182,212,0.6)]">
+                Mulai Main 🚀
+            </button>
+        </div>
+
+        <p class="text-xs text-gray-400 bg-black/50 px-4 py-1.5 rounded-full">
+            Gerakkan mouse / sentuh layar untuk menggerakkan keranjang ✨
+        </p>
+    </div>
+
+    <script>
+        // --- AUDIO SYNTHESIZER (Tanpa file eksternal) ---
+        let sfxEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type, duration) {
+            if (!sfxEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function toggleMusic() {
+            sfxEnabled = !sfxEnabled;
+            document.getElementById('btnMusic').innerText = sfxEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+        }
+
+        // --- LOGIKA TREN TOMBOL KABUR ---
+        const funnyTexts = [
+            "Eits, gak kena! 😜",
+            "Yakin nih nolak? 🥺",
+            "Coba pencet lagi deh~",
+            "Tombolnya lagi sibuk!",
+            "Klik yang pink aja ✨",
+            "Gak bisa kabur dari takdir!",
+            "Error 404: Penolakan ditolak"
+        ];
+        let dodgeCount = 0;
+
+        function moveButton() {
+            playTone(300 + dodgeCount * 30, 'sine', 0.15);
+            const btn = document.getElementById('runawayBtn');
+            const maxX = window.innerWidth - btn.offsetWidth - 30;
+            const maxY = window.innerHeight - btn.offsetHeight - 30;
+
+            const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(80, Math.floor(Math.random() * maxY));
+
+            btn.style.position = 'fixed';
+            btn.style.left = randomX + 'px';
+            btn.style.top = randomY + 'px';
+
+            const randomMsg = funnyTexts[dodgeCount % funnyTexts.length];
+            btn.innerText = randomMsg;
+            dodgeCount++;
+        }
+
+        function acceptLove() {
+            playTone(523.25, 'triangle', 0.2);
+            setTimeout(() => playTone(659.25, 'triangle', 0.2), 100);
+            setTimeout(() => playTone(783.99, 'triangle', 0.4), 200);
+
+            document.getElementById('mainEmoji').innerText = "🥰💖✨";
+            document.getElementById('mainTitle').innerText = "Yeay! Resmi Jadi Favoritku! 🎉";
+            document.getElementById('subTitle').innerText = "Screenshot layar ini & kirim ke orangnya sekarang! 📸";
+            document.getElementById('runawayBtn').style.display = 'none';
+
+            // Ledakan Partikel Hati
+            for (let i = 0; i < 80; i++) {
+                burstParticles.push({
+                    x: window.innerWidth / 2,
+                    y: window.innerHeight / 2,
+                    vx: (Math.random() - 0.5) * 18,
+                    vy: (Math.random() - 0.5) * 18,
+                    size: Math.random() * 20 + 10,
+                    emoji: ['💖', '✨', '🌸', '💘', '🦋'][Math.floor(Math.random() * 5)],
+                    alpha: 1
+                });
+            }
+        }
+
+        function toggleCustom() {
+            const box = document.getElementById('customBox');
+            box.classList.toggle('hidden');
+        }
+
+        function applyCustom() {
+            const val = document.getElementById('inputTitle').value.trim();
+            if (val) {
+                document.getElementById('mainTitle').innerText = val;
+                document.getElementById('customBox').classList.add('hidden');
+            }
+        }
+
+        // --- NAVIGASI MODE ---
+        let currentMode = 'confess';
+        function switchMode(mode) {
+            currentMode = mode;
+            const confessSec = document.getElementById('confessSection');
+            const gameSec = document.getElementById('gameSection');
+            const btnConfess = document.getElementById('btnModeConfess');
+            const btnGame = document.getElementById('btnModeGame');
+
+            if (mode === 'confess') {
+                confessSec.classList.remove('hidden');
+                gameSec.classList.add('hidden');
+                btnConfess.className = "px-4 py-1.5 rounded-full text-sm font-semibold bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-lg transition";
+                btnGame.className = "px-4 py-1.5 rounded-full text-sm font-semibold text-gray-300 hover:text-white transition";
+                isPlaying = false;
+            } else {
+                confessSec.classList.add('hidden');
+                gameSec.classList.remove('hidden');
+                btnGame.className = "px-4 py-1.5 rounded-full text-sm font-semibold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg transition";
+                btnConfess.className = "px-4 py-1.5 rounded-full text-sm font-semibold text-gray-300 hover:text-white transition";
+            }
+        }
+
+        // --- CANVAS GALAKSI 3D & MINI GAME ---
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+        window.addEventListener('mousemove', e => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+        window.addEventListener('touchmove', e => {
+            if (e.touches.length > 0) {
+                mouse.x = e.touches[0].clientX;
+                mouse.y = e.touches[0].clientY;
+            }
+        });
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Bintang Galaksi 3D
+        const stars = Array.from({ length: 180 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            z: Math.random() * 2 + 0.5,
+            color: ['#ff2a85', '#00f0ff', '#a855f7', '#ffffff'][Math.floor(Math.random() * 4)]
+        }));
+
+        let burstParticles = [];
+
+        // Variabel Game
+        let isPlaying = false;
+        let score = 0;
+        let lives = 3;
+        let fallingItems = [];
+
+        function startGame() {
+            score = 0;
+            lives = 3;
+            fallingItems = [];
+            isPlaying = true;
+            document.getElementById('scoreDisplay').innerText = score;
+            document.getElementById('livesDisplay').innerText = '❤️❤️❤️';
+            document.getElementById('gameOverlay').classList.add('hidden');
+        }
+
+        function spawnItem() {
+            if (!isPlaying) return;
+            const isRedFlag = Math.random() < 0.32;
+            fallingItems.push({
+                x: Math.random() * (canvas.width - 60) + 30,
+                y: -30,
+                speed: Math.random() * 3 + 3 + (score * 0.05),
+                emoji: isRedFlag ? '🚩' : (Math.random() < 0.5 ? '💖' : '✨'),
+                type: isRedFlag ? 'bad' : 'good'
+            });
+        }
+        setInterval(spawnItem, 650);
+
+        // Loop Animasi Utama
+        function animate() {
+            ctx.fillStyle = 'rgba(5, 5, 16, 0.28)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Gambar Galaksi Bintang
+            stars.forEach(star => {
+                const dx = (mouse.x - canvas.width / 2) * 0.015 * star.z;
+                const dy = (mouse.y - canvas.height / 2) * 0.015 * star.z;
+
+                star.y += star.z * 0.4;
+                if (star.y > canvas.height) star.y = 0;
+
+                ctx.beginPath();
+                ctx.arc(star.x - dx, star.y - dy, star.z * 1.3, 0, Math.PI * 2);
+                ctx.fillStyle = star.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = star.color;
+                ctx.fill();
+            });
+            ctx.shadowBlur = 0;
+
+            // Gambar Ledakan Konfeti Hati
+            burstParticles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.2;
+                p.alpha -= 0.015;
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.font = `${p.size}px Arial`;
+                ctx.fillText(p.emoji, p.x, p.y);
+                if (p.alpha <= 0) burstParticles.splice(index, 1);
+            });
+            ctx.globalAlpha = 1;
+
+            // Logika & Render Mini Game
+            if (currentMode === 'game' && isPlaying) {
+                // Keranjang Pemain (Magnet Cinta)
+                const playerY = canvas.height - 90;
+                ctx.font = '42px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('🧲', mouse.x, playerY);
+
+                fallingItems.forEach((item, idx) => {
+                    item.y += item.speed;
+                    ctx.font = '32px Arial';
+                    ctx.fillText(item.emoji, item.x, item.y);
+
+                    // Cek Tabrakan
+                    const dist = Math.hypot(item.x - mouse.x, item.y - (playerY - 15));
+                    if (dist < 42) {
+                        if (item.type === 'good') {
+                            score += 10;
+                            playTone(600, 'sine', 0.1);
+                            document.getElementById('scoreDisplay').innerText = score;
+                        } else {
+                            lives--;
+                            playTone(150, 'sawtooth', 0.3);
+                            document.body.classList.add('shake');
+                            setTimeout(() => document.body.classList.remove('shake'), 300);
+                            document.getElementById('livesDisplay').innerText = '❤️'.repeat(Math.max(0, lives));
+
+                            if (lives <= 0) {
+                                isPlaying = false;
+                                document.getElementById('gameOverTitle').innerText = "Kena Red Flag! 🚩";
+                                document.getElementById('gameOverDesc').innerText = `Skor akhir kamu: ${score} poin. Coba lagi?`;
+                                document.getElementById('gameOverlay').classList.remove('hidden');
+                            }
+                        }
+                        fallingItems.splice(idx, 1);
+                    } else if (item.y > canvas.height + 40) {
+                        fallingItems.splice(idx, 1);
+                    }
+                });
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
 </body>
 </html>
-```
